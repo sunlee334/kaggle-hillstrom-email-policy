@@ -1,7 +1,8 @@
 /-!
-Source read at d94fdfd. This model follows `contact_count` in study.py:195-199.
-Its caller `budget_contrasts` (study.py:209-226) passes the size of the
-evaluation sample and a percentage from 10, 25, 50, 75 or 100. Both inputs
+Source read at e13146f. This model follows `contact_count` in study.py:195-199.
+The callers `budget_contrasts` (study.py:209-225) and `history_actions`
+(study.py:246-256) pass the evaluation roster size. The first uses 10, 25,
+50, 75 or 100 percent. The spending comparison uses 25 percent. Both inputs
 are built-in Python integers. The theorem covers every pair of such integers.
 Type checks for other Python values, ranking, ties and revenue estimates
 are outside the model.

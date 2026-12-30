@@ -4,7 +4,7 @@ For an eligible roster of size `n` and an integer percentage `p`, the policy res
 
 ## Scope
 
-The [Lean model](../lean/Model/Budget.lean) describes `contact_count` in [study.py](../study.py) at commit `d94fdfd`. Both inputs are arbitrary-precision integers. For every such pair, Lean proves that the model rejects a negative roster or a percentage outside 0 to 100. Otherwise it returns the largest whole number within the budget, between zero and the roster size. A rejected pair corresponds to a Python `ValueError`.
+The [Lean model](../lean/Model/Budget.lean) describes `contact_count` in [study.py](../study.py) at commit `e13146f`. Both the budget analysis and the comparison with past spending use this function. Both inputs are arbitrary-precision integers. For every such pair, Lean proves that the model rejects a negative roster or a percentage outside 0 to 100. Otherwise it returns the largest whole number within the budget, between zero and the roster size. A rejected pair corresponds to a Python `ValueError`.
 
 This is a proof of the arithmetic model. Python tests separately cover non-integer inputs, ranking, ties, the two revenue components, and their sum. The proof cannot establish that a campaign increases revenue. No separate independent review of the proof specification was performed.
 
