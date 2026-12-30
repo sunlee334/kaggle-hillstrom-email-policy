@@ -3,7 +3,7 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 from inputs import prepare_local
 from study import run
-from report import comparison
+from report import comparison, budget_chart
 
 
 if __name__ == "__main__":
@@ -11,5 +11,8 @@ if __name__ == "__main__":
     tables = run(prepare_local(), folder)
     fig = comparison(tables)
     fig.savefig(folder / "comparison.png", dpi=160)
+    plt.close(fig)
+    fig = budget_chart(tables)
+    fig.savefig(folder / "budgets.png", dpi=160)
     plt.close(fig)
     print(tables["contrasts"].to_string(index=False))

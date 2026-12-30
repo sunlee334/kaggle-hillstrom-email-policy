@@ -55,3 +55,48 @@ def comparison(tables):
     fig.text(.035, .099, bottom, size=10.5, color=ink)
     fig.text(.035, .039, suffix, size=9, color=muted)
     return fig
+
+
+def budget_chart(tables):
+    """Compare the value of equal-size mailing lists and its two components."""
+    rows = tables["budgets"].query("estimator == 'DR'").sort_values("percent")
+    ink, gray, teal, bronze = "#102d40", "#536979", "#006f69", "#a34b17"
+    fig = plt.figure(figsize=(12, 6), facecolor="#fcfdfc")
+    fig.text(.035, .91, "Who gets the email, and which offer do they see?",
+             fontsize=20, weight="bold", color=ink)
+    fig.text(.035, .838, "HILLSTROM    /    Equal send counts within each comparison    /    USD per eligible customer over 14 days",
+             color=gray, fontsize=10.5)
+    fig.text(.035, .74, "Gain over random recipients", weight="bold", color=ink, size=12)
+    fig.text(.575, .74, "How the gain breaks down", weight="bold", color=ink, size=12)
+    left = fig.add_axes([.113, .245, .389, .425])
+    right = fig.add_axes([.608, .245, .341, .425])
+    pct = rows.percent.to_list()
+    for ax, ticks in ((left, [-.4, -.2, 0, .2, .4]), (right, [-.08, -.04, 0, .04, .08])):
+        ax.set_facecolor("none")
+        ax.set_ylim(len(pct) - .46, -.54)
+        ax.set_xticks(ticks, [f"{x:+.2f}" if x else "0" for x in ticks])
+        ax.set_yticks(range(len(pct)), [f"{n}%" for n in pct])
+        ax.spines[:].set_visible(False)
+        ax.tick_params(length=0, labelsize=10, pad=7, colors=gray)
+        ax.set_axisbelow(True)
+        ax.grid(axis="x", lw=.8, color="#dbe6e8")
+        ax.axvline(0, color=ink, lw=1, ls="--")
+    left.set_xlim(-.455, .455)
+    right.set_xlim(-.09, .09)
+    for y, r in enumerate(rows.itertuples()):
+        left.hlines(y, r.low, r.high, color=teal, lw=2)
+        left.vlines([r.low, r.high], y - .075, y + .075, color=teal, lw=1.5)
+        left.scatter(r.total, y, s=65, color=teal, edgecolor="white", zorder=3)
+        left.annotate(f"{r.total:+.3f}", (r.total, y), xytext=(0, 9),
+                      textcoords="offset points", ha="center", fontsize=9, color=ink)
+    for name, shift, color, label in (("selection", -.145, bronze, "Recipient selection"),
+                                      ("creative", .145, teal, "Offer choice")):
+        right.barh([i + shift for i in range(len(pct))], rows[name], height=.22,
+                   color=color, label=label)
+    right.legend(ncol=2, loc="upper center", bbox_to_anchor=(.49, -.13),
+                 fontsize=9.4, handlelength=1.3, frameon=False, labelcolor=ink)
+    fig.text(.035, .108, "Rows show the share contacted. Both components use the same ranked list. At 100%, everyone is selected.",
+             color=ink, fontsize=10.4)
+    fig.text(.035, .05, "The left panel shows approximate 95% Bonferroni intervals across five budgets. The right panel uses a finer scale.",
+             color=gray, fontsize=9.4)
+    return fig
