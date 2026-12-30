@@ -1,7 +1,8 @@
 """Hillstrom email experiment. Two-week spend in USD per eligible customer.
 
 Each row is treated as an independent customer with probability 1/3 for
-each arm. Intervals are pointwise and conditional on the learned policy.
+each arm. Pointwise intervals cover the original policy comparisons.
+The budget analysis adjusts for five contact levels per estimator.
 """
 from pathlib import Path
 from statistics import NormalDist
@@ -184,7 +185,78 @@ def run(data_dir: Path, out_dir: Path):
     if len(frame) != 64_000:
         raise ValueError("Expected 64,000 rows from the Hillstrom campaign.")
     results = analyze(frame)
+    results.update(budget_analysis(frame))
     Path(out_dir).mkdir(parents=True, exist_ok=True)
     for name, table in results.items():
         table.to_csv(Path(out_dir) / f"{name}.csv", index=False, float_format="%.9f")
     return results
+
+
+def contact_count(n, percent):
+    """Round a fixed percentage of the eligible roster down to a whole number."""
+    if type(n) is not int or type(percent) is not int or n < 0 or not 0 <= percent <= 100:
+        raise ValueError("Expected a nonnegative roster size and an integer percent from 0 to 100.")
+    return n * percent // 100
+
+
+def ranked_offers(mu):
+    """Rank by expected gain over no contact. Keep input order for tied gains."""
+    offers = 1 + np.argmax(mu[:, 1:], axis=1)
+    gain = mu[np.arange(len(mu)), offers] - mu[:, 0]
+    return offers, np.argsort(-gain, kind="stable")
+
+
+def budget_contrasts(train, test, mu):
+    """Compare recipient selection and offer choice at identical send counts."""
+    levels = (10, 25, 50, 75, 100)
+    critical = NormalDist().inv_cdf(1 - 0.05 / (2 * len(levels)))
+    n = len(test)
+    means = train.groupby("segment").spend.mean().reindex(ARMS[1:])
+    fixed_offer = 1 + np.argmax(means.to_numpy())
+    offers, order = ranked_offers(mu)
+    assigned = pd.Categorical(test.segment, categories=ARMS).codes
+    spend = test.spend.to_numpy()
+    none = policy_scores(assigned, spend, mu, np.zeros(n, dtype=int))
+    fixed = policy_scores(assigned, spend, mu, np.full(n, fixed_offer))
+    tailored = policy_scores(assigned, spend, mu, offers)
+    rows = []
+    for percent in levels:
+        sent = contact_count(n, percent)
+        selected = np.zeros(n, dtype=bool)
+        selected[order[:sent]] = True
+        for method in none:
+            # Uniform sampling without replacement contacts each customer with probability sent/n.
+            selection = (selected - sent / n) * (fixed[method] - none[method])
+            creative = selected * (tailored[method] - fixed[method])
+            paired = estimate(selection + creative)
+            total = paired["mean"]
+            radius = critical * paired["se"]
+            rows.append({
+                "percent": percent, "sent": sent, "estimator": method,
+                "selection": selection.mean(), "creative": creative.mean(),
+                "total": total, "se": paired["se"],
+                "low": total - radius, "high": total + radius,
+            })
+    return pd.DataFrame(rows)
+
+
+def budget_analysis(frame):
+    """Refit ten overlapping half-splits for descriptive sensitivity only."""
+    validate(frame)
+    splits = []
+    for seed in range(SEED, SEED + 10):
+        train, test = train_test_split(frame, test_size=0.5, random_state=seed)
+        mu = predict_revenue(train, test)
+        _, comparisons = evaluate(train, test, mu, cost=0.0)
+        primary = comparisons.query(
+            "policy == 'personalized' and reference == 'train_best' and estimator == 'DR'"
+        ).iloc[0]
+        table = budget_contrasts(train, test, mu)
+        if seed == SEED:
+            budgets = table
+        quarter = table.query("percent == 25 and estimator == 'DR'").iloc[0]
+        splits.append({
+            "seed": seed, "train_best_action": primary.train_best_action,
+            "personalized_delta": primary.difference, "quarter_delta": quarter.total,
+        })
+    return {"budgets": budgets, "splits": pd.DataFrame(splits)}
