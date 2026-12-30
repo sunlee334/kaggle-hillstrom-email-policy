@@ -25,6 +25,30 @@ The first row is the primary comparison. I calculated each customer's estimated 
 3. **Policy selection.** For each group, I fit a logistic regression for purchase probability and a gamma regression for spending conditional on purchase. Their product estimates expected revenue. The fixed policy chose the action with the highest average training revenue. The personalized policy chose the action with the highest predicted revenue for each customer. Both policies could choose no email.
 4. **Policy evaluation.** The doubly robust estimator starts with each customer's predicted revenue for the action the policy selects. When the randomized assignment matches that action, it adds the observed prediction error divided by the assignment probability. Averaging these contributions estimates revenue per customer. Each 95% confidence interval uses a normal approximation, treats the trained policies as fixed, and assumes independent evaluation customers.
 
+## What if only 8,000 customers can receive an email?
+
+The original policy emails 99.53% of the evaluation sample. A limited campaign needs a different comparison. At 25% reach, the personalized campaign earned an estimated **0.013 USD less per eligible customer** than sending the best training offer to 8,000 randomly selected customers. The adjusted interval includes both a loss and a gain.
+
+![The estimated revenue differences at five equal send counts all have intervals that cross zero. Recipient selection and offer choice nearly cancel at 25% reach.](results/budgets.png)
+
+| Reach | Emails | Recipient selection | Offer choice | Total change | Adjusted 95% interval |
+|---:|---:|---:|---:|---:|---:|
+| 10% | 3,200 | +0.062 | −0.005 | +0.057 | −0.175 to +0.289 |
+| 25% | 8,000 | −0.076 | +0.063 | −0.013 | −0.290 to +0.264 |
+| 50% | 16,000 | −0.016 | +0.069 | +0.053 | −0.264 to +0.370 |
+| 75% | 24,000 | −0.067 | +0.002 | −0.065 | −0.396 to +0.266 |
+| 100% | 32,000 | 0.000 | +0.031 | +0.031 | −0.225 to +0.287 |
+
+All amounts are differences in two-week revenue in USD per **eligible** customer. The comparison holds the mailing list size fixed within each row. Discounts, margins, and unsubscribe costs are unavailable.
+
+1. **Random recipients.** Use the best email offer in training. Average over uniform random lists by weighting the offer and no-contact scores by the contact fraction and its complement.
+2. **Ranked recipients.** Keep that offer. Select the customers with the largest predicted gain from their better offer over no email. Ties retain the input order. The difference from the first step measures recipient selection.
+3. **Personalized offers.** Keep the same recipients and use their better predicted offer. The difference from the second step measures offer choice. At full reach the policy sends everyone an email, even if both offers look worse than no contact.
+
+The [paired estimates](results/budgets.csv) use the [doubly robust estimator](https://arxiv.org/abs/1103.4601) and report IPW as a check. The approximate 95% simultaneous intervals apply a Bonferroni adjustment to the five total differences within each estimator. They condition on the fitted ranking and evaluation roster. The component columns give point estimates. The [capacity checks](checks/README.md) cover rounding and roster bounds.
+
+In [ten overlapping training splits](results/splits.csv), the unrestricted difference ranged from −0.155 to +0.096 USD. The 25% difference ranged from −0.093 to +0.156 USD. Each was positive in five splits. These are descriptive sensitivity checks on the same customers. A new randomized evaluation would be needed to choose a budget on this evidence.
+
 ## Sensitivity and limitations
 
 The personalized policy sent email to 99.53% of customers. Most of the personalization involved choosing which offer to send. At [assumed costs of USD 0.01, 0.05, 0.10, and 0.25 per email](results/sensitivity.csv), every confidence interval for the primary comparison included zero. Estimating net profit would require data on margins and the long-term effects of unsubscribing.
@@ -49,7 +73,7 @@ python build_notebook.py
 ```
 
 - [inputs.py](inputs.py) reads only the required files from the public Kaggle archive `bofulee/kevin-hillstrom-minethatdata-e-mailanalytics` v1 and verifies their SHA-256 checksums. If you already have the original ZIP, place it at `data/raw.zip`. Git excludes the raw archive and individual records.
-- [study.py](study.py) defines the analysis and policy comparisons. [reproduce.py](reproduce.py) regenerates the aggregate CSV files and chart. [build_notebook.py](build_notebook.py) combines the code and commentary in one notebook and runs every cell. The last digits may vary across operating systems and numerical libraries.
+- [study.py](study.py) defines the analysis and policy comparisons. [reproduce.py](reproduce.py) regenerates the aggregate CSV files and both charts. [build_notebook.py](build_notebook.py) combines the code and commentary in one notebook and runs every cell. The last digits may vary across operating systems and numerical libraries.
 
 ### Run on Kaggle
 

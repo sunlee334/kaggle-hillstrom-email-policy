@@ -27,7 +27,6 @@ def test_rank_by_gain_breaks_recipient_and_offer_ties_by_input_order():
 
 
 def test_paired_components_and_intervals_at_matched_capacity():
-    # No email wins overall, but the fixed creative in this experiment must be an email.
     train = pd.DataFrame({"segment": study.ARMS, "spend": [12, 8, 4]})
     test = pd.DataFrame({"segment": [study.ARMS[a] for a in [1, 0, 2, 1]],
                          "spend": [6, 3, 7, 2]})

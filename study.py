@@ -225,7 +225,6 @@ def budget_contrasts(train, test, mu):
         selected = np.zeros(n, dtype=bool)
         selected[order[:sent]] = True
         for method in none:
-            # Uniform sampling without replacement contacts each customer with probability sent/n.
             selection = (selected - sent / n) * (fixed[method] - none[method])
             creative = selected * (tailored[method] - fixed[method])
             paired = estimate(selection + creative)
