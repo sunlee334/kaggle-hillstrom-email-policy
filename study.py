@@ -211,8 +211,7 @@ def budget_contrasts(train, test, mu):
     levels = (10, 25, 50, 75, 100)
     critical = NormalDist().inv_cdf(1 - 0.05 / (2 * len(levels)))
     n = len(test)
-    means = train.groupby("segment").spend.mean().reindex(ARMS[1:])
-    fixed_offer = 1 + np.argmax(means.to_numpy())
+    fixed_offer = best_training_email(train)
     offers, order = ranked_offers(mu)
     assigned = pd.Categorical(test.segment, categories=ARMS).codes
     spend = test.spend.to_numpy()
@@ -239,10 +238,65 @@ def budget_contrasts(train, test, mu):
     return pd.DataFrame(rows)
 
 
+def best_training_email(train):
+    means = train.groupby("segment").spend.mean().reindex(ARMS[1:])
+    return 1 + np.argmax(means.to_numpy())
+
+
+def history_actions(train, history, mu):
+    """Cross both recipient rankings with both email choices before scoring."""
+    sent = contact_count(len(mu), 25)
+    fixed = best_training_email(train)
+    offers, lift_order = ranked_offers(mu)
+    history_order = np.argsort(-history, kind="stable")
+    actions = {}
+    for name, order in (("history", history_order), ("lift", lift_order)):
+        selected = np.zeros(len(mu), dtype=bool)
+        selected[order[:sent]] = True
+        actions[f"{name}_fixed"] = np.where(selected, fixed, 0)
+        actions[f"{name}_personal"] = np.where(selected, offers, 0)
+    return actions
+
+
+def history_contrasts(train, test, mu, seed):
+    """Average the effects of changing ranking first and changing email first."""
+    actions = history_actions(train, test.history.to_numpy(), mu)
+    baseline = actions["history_fixed"]
+    proposed = actions["lift_personal"]
+    counts = {
+        "sent": np.count_nonzero(baseline),
+        "overlap": np.count_nonzero((baseline != 0) & (proposed != 0)),
+        "changed_actions": np.count_nonzero(baseline != proposed),
+    }
+    assigned = pd.Categorical(test.segment, categories=ARMS).codes
+    spend = test.spend.to_numpy()
+    scores = {
+        name: policy_scores(assigned, spend, mu, choice)
+        for name, choice in actions.items()
+    }
+    rows = []
+    for method, history_fixed in scores["history_fixed"].items():
+        history_personal = scores["history_personal"][method]
+        lift_fixed = scores["lift_fixed"][method]
+        lift_personal = scores["lift_personal"][method]
+        ranking = ((lift_fixed - history_fixed) + (lift_personal - history_personal)) / 2
+        offer = ((history_personal - history_fixed) + (lift_personal - lift_fixed)) / 2
+        gap = estimate(lift_personal - history_fixed)
+        rows.append({
+            "seed": seed, "estimator": method, **counts,
+            "history_fixed": history_fixed.mean(), "history_personal": history_personal.mean(),
+            "lift_fixed": lift_fixed.mean(), "lift_personal": lift_personal.mean(),
+            "ranking": ranking.mean(), "offer": offer.mean(),
+            "delta": gap["mean"], "low": gap["ci_low"], "high": gap["ci_high"],
+        })
+    return rows
+
+
 def budget_analysis(frame):
     """Refit ten overlapping half-splits for descriptive sensitivity only."""
     validate(frame)
     splits = []
+    history = []
     for seed in range(SEED, SEED + 10):
         train, test = train_test_split(frame, test_size=0.5, random_state=seed)
         mu = predict_revenue(train, test)
@@ -251,6 +305,7 @@ def budget_analysis(frame):
             "policy == 'personalized' and reference == 'train_best' and estimator == 'DR'"
         ).iloc[0]
         table = budget_contrasts(train, test, mu)
+        history.extend(history_contrasts(train, test, mu, seed))
         if seed == SEED:
             budgets = table
         quarter = table.query("percent == 25 and estimator == 'DR'").iloc[0]
@@ -258,4 +313,4 @@ def budget_analysis(frame):
             "seed": seed, "train_best_action": primary.train_best_action,
             "personalized_delta": primary.difference, "quarter_delta": quarter.total,
         })
-    return {"budgets": budgets, "splits": pd.DataFrame(splits)}
+    return {"budgets": budgets, "splits": pd.DataFrame(splits), "history": pd.DataFrame(history)}
