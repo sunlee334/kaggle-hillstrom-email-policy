@@ -1,0 +1,23 @@
+{
+  "title": "Does personalization beat one email for all?",
+  "slug": "hillstrom-personalized-email-policy",
+  "intro": "An email campaign can generate incremental revenue without requiring personalized targeting. I separate these questions with the **Hillstrom randomized experiment**. The primary contrast is **personalized policy minus the best constant action chosen on training customers**, in USD per eligible customer over two weeks.\n\n**Data** · [Kevin Hillstrom, MineThatData E-Mail Analytics Challenge, 2008](https://blog.minethatdata.com/2008/03/) · [Kaggle mirror by bofulee, v1](https://www.kaggle.com/datasets/bofulee/kevin-hillstrom-minethatdata-e-mailanalytics). The experiment assigned 64,000 customers to no email, a men's merchandise email, or a women's merchandise email. The labels describe the creative. No customer rows are displayed.",
+  "chapters": [
+    [
+      "",
+      "### 2. Keep the evaluation sample independent\n\nSplit customers once by random row index, equally into training and evaluation sets. The split is independent of outcomes and treatment labels. Use only prior activity, purchase history, customer tenure indicators, purchase category flags, area type and channel. Visits, conversion and spend after the campaign never become targeting features."
+    ],
+    [
+      "def predict_revenue",
+      "### 3. Learn the actions on training data\n\nFor each arm, combine a logistic model for purchase probability and a Gamma model for positive basket value. The product estimates conditional expected revenue. Choose the largest prediction net of contact cost. The constant policy selects the best training-arm mean after the same charge. No retuning on the evaluation half."
+    ],
+    [
+      "def policy_scores",
+      "### 4. Evaluate competing policies on the same customers\n\nGiven a customer's action recommended by a policy, take the predicted revenue for that action. When the trial assignment matches, add three times the observed residual. This augmented inverse-propensity score uses the experiment's one-third assignment probability. Also compute inverse-probability weighting (IPW) without the outcome model. Subtract the cost of the recommended email once.\n\nAverage the **paired** policy-score differences. Pointwise normal intervals use their sample standard error. They condition on the trained policies and assume independent customer outcomes. The unadjusted comparison across all 64,000 customers provides context only."
+    ]
+  ],
+  "tables": "display(tables[\"arms\"][[\"arm\", \"n\", \"buyers\", \"mean\", \"difference_vs_none\", \"gap_ci_low\", \"gap_ci_high\"]].round(4))\ndisplay(tables[\"policies\"].query(\"estimator == 'DR'\")[[\"policy\", \"mean\", \"contact_rate\", \"mens_rate\", \"womens_rate\", \"matched_buyers\"]].round(4))\ndisplay(tables[\"contrasts\"][[\"policy\", \"reference\", \"estimator\", \"difference\", \"ci_low\", \"ci_high\"]].round(4))",
+  "extra": "### 6. Vary the cost of contact\n\nThese hypothetical charges are in USD per email. At each cost both policies choose again using training estimates only. The 14-day spend less contact cost ignores margins, unsubscribes and long-term effects.",
+  "extraCode": "display(tables[\"sensitivity\"].query(\"estimator == 'DR' and reference == 'train_best'\")[[\"cost_per_email\", \"contact_rate\", \"difference\", \"ci_low\", \"ci_high\"]].round(4))\nfig = comparison(tables)",
+  "end": "### 7. What decision is supported?\n\nOn 32,000 held-out customers, the constant policy (men's creative for everyone) gained **USD 0.703 per customer** versus no contact (95% interval +0.274 to +1.132). Personalization added **USD 0.042** relative to that constant policy (−0.157 to +0.241). IPW gave +0.050 (−0.149 to +0.249).\n\nThe campaign has a clearer signal than the incremental benefit of targeting. The personalized rule still emails 99.53% of customers. A single split, few purchases, and a historic campaign limit precision and transfer. Before implementing personalization, I would replicate with a new randomized holdout and evaluate contribution margin and unsubscribe costs.\n\n[Source and reproducibility](https://github.com/sunlee334/kaggle-hillstrom-email-policy)"
+}
