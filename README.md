@@ -53,11 +53,13 @@ In [ten overlapping training splits](results/splits.csv), the unrestricted diffe
 
 The personalized policy sent email to 99.53% of customers. Most of the personalization involved choosing which offer to send. At [assumed costs of USD 0.01, 0.05, 0.10, and 0.25 per email](results/sensitivity.csv), every confidence interval for the primary comparison included zero. Estimating net profit would require data on margins and the long-term effects of unsubscribing.
 
-Purchases were rare, and the analysis used a single training split. The results of this 2008 campaign may differ for today's customers. A follow-up experiment could randomly assign a new sample to the fixed or personalized policy and measure both contribution margin and unsubscribe rates.
+Purchases were rare. The primary estimate uses one training split, and the ten sensitivity checks reuse customers. The results of this 2008 campaign may differ for today's customers. A follow-up experiment could randomly assign a new sample to the fixed or personalized policy and measure both contribution margin and unsubscribe rates.
 
 ## Reproduce the results
 
 On December 30, 2026, I cleared the saved outputs and ran [the notebook](research.ipynb) on a Kaggle CPU with Hillstrom v1. The estimated revenue difference between the personalized and fixed policies was +0.0421 USD per customer, with a 95% confidence interval of −0.1566 to +0.2408. All three values matched the local run to four decimal places.
+
+I ran the expanded notebook on a Kaggle CPU with the same data. At 25% reach, recipient selection contributed −0.07634 USD and offer choice contributed +0.06329 USD per eligible customer. The total was −0.01305 USD, with an adjusted interval of −0.28978 to +0.26368. All five values matched the local [budget estimates](results/budgets.csv) to five decimal places.
 
 ### Run locally
 
