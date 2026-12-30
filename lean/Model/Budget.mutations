@@ -1,0 +1,31 @@
+mutation allow a negative roster size
+-   if n < 0 ∨ percent < 0 ∨ 100 < percent then none
++   if percent < 0 ∨ 100 < percent then none
+
+mutation reject an empty roster
+-   if n < 0 ∨ percent < 0 ∨ 100 < percent then none
++   if n ≤ 0 ∨ percent < 0 ∨ 100 < percent then none
+
+mutation allow a negative percentage
+-   if n < 0 ∨ percent < 0 ∨ 100 < percent then none
++   if n < 0 ∨ 100 < percent then none
+
+mutation reject full coverage
+-   if n < 0 ∨ percent < 0 ∨ 100 < percent then none
++   if n < 0 ∨ percent < 0 ∨ 100 ≤ percent then none
+
+mutation allow more than full coverage
+-   if n < 0 ∨ percent < 0 ∨ 100 < percent then none
++   if n < 0 ∨ percent < 0 ∨ 101 < percent then none
+
+mutation round up a fractional contact
+-   else some (n * percent / 100)
++   else some ((n * percent + 99) / 100)
+
+mutation divide before multiplying
+-   else some (n * percent / 100)
++   else some (n / 100 * percent)
+
+mutation reject zero percent
+-   if n < 0 ∨ percent < 0 ∨ 100 < percent then none
++   if n < 0 ∨ percent ≤ 0 ∨ 100 < percent then none

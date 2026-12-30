@@ -1,0 +1,77 @@
+{
+  "format": 2,
+  "toolchain": "leanprover/lean4:v4.37.1",
+  "module": "Model.Budget",
+  "declarations": [
+    {
+      "name": "Budget.Capacity",
+      "kind": "definition",
+      "type": "Int → Int → Option Int → Prop",
+      "typeHash": "dfa9783e4e07277061d13cd4aad125fd6f7eef272d86080a3376acc717dd9460",
+      "valueHash": "aa4f48d841a37e941423f51e2d678886f2ffc0e1ea88c4377d44092c9fb6166f"
+    },
+    {
+      "name": "Budget.Input",
+      "kind": "definition",
+      "type": "Type",
+      "typeHash": "7051ab654d793c216d744f7920d98d672357a0efa67248ee75d146d668f60997",
+      "valueHash": "f42919fe8dd49adce51f049efb26a073198e9264a813dd364cd79f6aa7deb39a"
+    },
+    {
+      "name": "Budget.badInputs",
+      "kind": "definition",
+      "type": "List Budget.Input",
+      "typeHash": "2d76b95bf1954eaaf52f2ef59fe9acd305514cc1e252849619e04801f59c3345",
+      "valueHash": "02b9d54e75276843198dfd47fa91df2a6848aa3fd00c297425aa75077182e559"
+    },
+    {
+      "name": "Budget.boundary",
+      "kind": "definition",
+      "type": "List Budget.Input",
+      "typeHash": "2d76b95bf1954eaaf52f2ef59fe9acd305514cc1e252849619e04801f59c3345",
+      "valueHash": "0c42f97027f61f2613a4b260f564cfb5f5610c6d6dcf47a196981fb16e8fdd1e"
+    },
+    {
+      "name": "Budget.capacity_exact",
+      "kind": "theorem",
+      "type": "∀ (n percent : Int), Budget.Capacity n percent (Budget.contactCount n percent)",
+      "typeHash": "b3f5b4d7424032c3ce0ec9466ac577d565e241a163f73882f0692d3b0a19a129",
+      "valueHash": null
+    },
+    {
+      "name": "Budget.contactCount",
+      "kind": "definition",
+      "type": "Int → Int → Option Int",
+      "typeHash": "01ed530446b4ac93f662fc43a85b133cf131d405bcb64886094fe55692f340dd",
+      "valueHash": "42ae6cd14453a4f1d21b23b8e39986057ded7b75c6e4088a197239bbf30707b6"
+    },
+    {
+      "name": "Budget.generated",
+      "kind": "definition",
+      "type": "List Budget.Input",
+      "typeHash": "2d76b95bf1954eaaf52f2ef59fe9acd305514cc1e252849619e04801f59c3345",
+      "valueHash": "6a34fdaee5961acd35b2d6055b297bc62bf7c4e1698146c67d88e64bf8e8e319"
+    },
+    {
+      "name": "Budget.instDecidableCapacity",
+      "kind": "definition",
+      "type": "(n percent : Int) → (result : Option Int) → Decidable (Budget.Capacity n percent result)",
+      "typeHash": "6d562dd7d9309c0fd7803be3f5390ecc7974b0f6c6ac83c3cd9dd4e641ec72b4",
+      "valueHash": "e7bc239a8e55495efdb9904e1e4bba78d345780dfcab3da9089a25e03e9c72c2"
+    },
+    {
+      "name": "Budget.printVectors",
+      "kind": "definition",
+      "type": "List Budget.Input → IO Unit",
+      "typeHash": "6fe61e7797c0200057c6358cc4ed1adfca104e612c6f4f5e2e7b66efdfcff63d",
+      "valueHash": "82666bac977e008fbf2b59dee03f28d72a3640d11b2396856b6b1a1fc4d2f4c0"
+    },
+    {
+      "name": "Budget.vectors",
+      "kind": "definition",
+      "type": "List Budget.Input",
+      "typeHash": "2d76b95bf1954eaaf52f2ef59fe9acd305514cc1e252849619e04801f59c3345",
+      "valueHash": "7f1f49720e33756c8e228aeae395a94c1a81c42d99c075494c2a2b61376e9403"
+    }
+  ]
+}
