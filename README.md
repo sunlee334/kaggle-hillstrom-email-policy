@@ -19,7 +19,7 @@ Each cell is a doubly robust estimate in USD across all 32,000 eligible customer
 
 **Which decision mattered?** Averaging the change down each column gives −0.292 USD for the ranking. Averaging across each row gives +0.044 USD for the offer. The two contributions sum to the joint change before rounding. These are descriptive components. The interval applies to the joint change and conditions on the fitted rules and roster.
 
-The [paired results](results/history.csv) favor the past-spending benchmark in nine of ten overlapping splits. This follow-up reuses the same holdout, and its pointwise interval omits the uncertainty of training a new ranking. I would retain past spending as the benchmark for a fresh randomized comparison. The [study plan](openspec/changes/compare-spend-targeting/design.md) records the comparison and decision criterion.
+The [paired results](results/history.csv) favor the past-spending benchmark in nine of ten overlapping splits. This follow-up reuses the same holdout, and its pointwise interval omits the uncertainty of training a new ranking. I would retain past spending as the benchmark for a fresh randomized comparison. The [study plan](openspec/changes/archive/2026-12-30-compare-spend-targeting/design.md) records the comparison and decision criterion.
 
 ## What happens without a contact limit?
 
@@ -81,6 +81,8 @@ Purchases were rare. The primary estimate uses one training split, and the ten s
 On December 30, 2026, I cleared the saved outputs and ran [the notebook](research.ipynb) on a Kaggle CPU with Hillstrom v1. The estimated revenue difference between the personalized and fixed policies was +0.0421 USD per customer, with a 95% confidence interval of −0.1566 to +0.2408. All three values matched the local run to four decimal places.
 
 I ran the expanded notebook on a Kaggle CPU with the same data. At 25% reach, recipient selection contributed −0.07634 USD and offer choice contributed +0.06329 USD per eligible customer. The total was −0.01305 USD, with an adjusted interval of −0.28978 to +0.26368. All five values matched the local [budget estimates](results/budgets.csv) to five decimal places.
+
+The third Kaggle CPU run reproduced the comparison with past spending. The paired change was −0.24725 USD per eligible customer, with a pointwise 95% interval of −0.46934 to −0.02517. The inverse probability estimate was −0.23986 USD, with an interval of −0.46273 to −0.01699. Both estimates and all four bounds matched [the local run](results/history.csv) to five decimal places.
 
 ### Run locally
 
