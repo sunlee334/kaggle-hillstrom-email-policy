@@ -1,12 +1,33 @@
 # Does personalizing marketing emails increase revenue?
 
-**Sending an email increased revenue. The extra gain from personalization remains uncertain.** In Hillstrom's randomized experiment, sending everyone the same email increased estimated two-week revenue by USD 0.703 per customer compared with sending no email. Personalizing the choice of email added an estimated USD 0.042 per customer.
+**With 8,000 emails to send, I would keep past spending as the benchmark.** Ranking by predicted gain and personalizing offers produced lower estimated revenue in nine of ten overlapping splits of Hillstrom's randomized experiment.
 
-[Notebook with results](research.ipynb) · [Policy estimates](results/policies.csv) · [Policy comparisons](results/contrasts.csv) · [Kaggle dataset](https://www.kaggle.com/datasets/bofulee/kevin-hillstrom-minethatdata-e-mailanalytics)
+[Notebook with results](research.ipynb) · [Past spending vs. predicted gain](results/history.csv) · [Policy estimates](results/policies.csv) · [Policy comparisons](results/contrasts.csv) · [Kaggle dataset](https://www.kaggle.com/datasets/bofulee/kevin-hillstrom-minethatdata-e-mailanalytics)
+
+## Can a model beat mailing the top spenders?
+
+At 25% reach, the policy that ranked customers by predicted gain and chose their offers earned an estimated **0.247 USD less per eligible customer** than mailing the top past spenders one common offer. The paired 95% interval was −0.469 to −0.025 USD. A second estimator, inverse probability weighting, gave −0.240 USD.
+
+![At the same reach, the personalized campaign earned an estimated 0.935 USD per eligible customer versus 1.182 for the past-spending rule. Both estimators favored the simpler rule in nine splits.](results/history.png)
+
+| Who receives one of the 8,000 emails? | Common offer | Personalized offer |
+|---|---:|---:|
+| Highest spending before the campaign | 1.182 | 1.207 |
+| Highest predicted gain over no email | 0.871 | 0.935 |
+
+Each cell is a doubly robust estimate in USD across all 32,000 eligible customers. Both rankings keep the evaluation roster order for ties. The common offer is the best email in training. The two mailing lists shared 4,034 recipients. The two policies would change the contact decision for 7,932 customers and switch offers for 81 others.
+
+**Which decision mattered?** Averaging the change down each column gives −0.292 USD for the ranking. Averaging across each row gives +0.044 USD for the offer. The two contributions sum to the joint change before rounding. These are descriptive components. The interval applies to the joint change and conditions on the fitted rules and roster.
+
+The [paired results](results/history.csv) favor the past-spending benchmark in nine of ten overlapping splits. This follow-up reuses the same holdout, and its pointwise interval omits the uncertainty of training a new ranking. I would retain past spending as the benchmark for a fresh randomized comparison. The [study plan](openspec/changes/compare-spend-targeting/design.md) records the comparison and decision criterion.
+
+## What happens without a contact limit?
+
+Sending everyone the same email increased estimated two-week revenue by 0.703 USD per customer compared with sending no email. Personalizing the choice of email added an estimated 0.042 USD per customer.
 
 ![Estimated revenue per customer and 95% confidence intervals for three differences between email policies](results/comparison.png)
 
-## Which email would I send?
+### Which email would I send?
 
 If I had to choose one email for everyone in this experiment, I would use the men's merchandise offer. It produced the highest average revenue in the training sample. The labels "men's" and "women's" describe the products in each email. The personalized policy needs further testing before it can justify replacing this fixed policy.
 
@@ -75,7 +96,7 @@ python build_notebook.py
 ```
 
 - [inputs.py](inputs.py) reads only the required files from the public Kaggle archive `bofulee/kevin-hillstrom-minethatdata-e-mailanalytics` v1 and verifies their SHA-256 checksums. If you already have the original ZIP, place it at `data/raw.zip`. Git excludes the raw archive and individual records.
-- [study.py](study.py) defines the analysis and policy comparisons. [reproduce.py](reproduce.py) regenerates the aggregate CSV files and both charts. [build_notebook.py](build_notebook.py) combines the code and commentary in one notebook and runs every cell. The last digits may vary across operating systems and numerical libraries.
+- [study.py](study.py) defines the analysis and policy comparisons. [reproduce.py](reproduce.py) regenerates the aggregate CSV files and all three charts. [build_notebook.py](build_notebook.py) combines the code and commentary in one notebook and runs every cell. The last digits may vary across operating systems and numerical libraries.
 
 ### Run on Kaggle
 

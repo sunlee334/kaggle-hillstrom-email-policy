@@ -1,4 +1,3 @@
-"""Compare past spending and predicted gain at a fixed contact budget."""
 from statistics import NormalDist
 
 import numpy as np

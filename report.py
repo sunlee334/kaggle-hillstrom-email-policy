@@ -100,3 +100,56 @@ def budget_chart(tables):
     fig.text(.035, .05, "The left panel shows approximate 95% Bonferroni intervals across five budgets. The right panel uses a finer scale.",
              color=gray, fontsize=9.4)
     return fig
+
+
+def history_chart(tables):
+    """Show four policy values and the paired change on each training split."""
+    history = tables["history"]
+    gaps = history.pivot(index="seed", columns="estimator", values="delta").sort_index()
+    first = history.query("estimator == 'DR'").sort_values("seed").iloc[0]
+    ink, gray, teal, bronze = "#102d40", "#536979", "#006f69", "#a34b17"
+    fig = plt.figure(figsize=(12, 6.5), facecolor="#fcfdfc")
+    fig.text(.035, .913, "Should past spending decide who gets an email?",
+             size=19, weight="bold", color=ink)
+    fig.text(.035, .849, f"HILLSTROM    /    {first.sent:,.0f} emails per policy    /    14-day revenue in USD per eligible customer",
+             color=gray, size=10.5)
+    fig.text(.035, .755, "Four ways to run the campaign", size=12, weight="bold", color=ink)
+    fig.text(.035, .706, "First split, doubly robust estimates", size=10, color=gray)
+    fig.text(.55, .755, "Change across ten splits", size=12, weight="bold", color=ink)
+    fig.text(.55, .706, "Joint change vs. past spending with one offer", size=10, color=gray)
+    for j, label in enumerate(["Same offer", "Personalized"]):
+        fig.text(.292 + .135 * j, .608, label, ha="center", size=10, color=gray)
+    rows = [("Past spending", first.history_fixed, first.history_personal),
+            ("Predicted gain", first.lift_fixed, first.lift_personal)]
+    for i, (label, fixed, personal) in enumerate(rows):
+        y = .50 - i * .139
+        fig.text(.036, y, label, va="center", size=11, weight="bold", color=ink)
+        for j, value in enumerate([fixed, personal]):
+            x = .292 + j * .135
+            fill = ("#f6e6da" if i == 0 else "#d6eeea") if i == j else "#edf2f4"
+            fig.add_artist(plt.Rectangle((x - .064, y - .065), .128, .13,
+                                         transform=fig.transFigure, color=fill, lw=0))
+            fig.text(x, y, f"{value:.3f}", ha="center", va="center", size=15, color=ink)
+    fig.text(.035, .225, f"Change  {first.delta:+.3f} USD", color=ink, weight="bold", size=12)
+    fig.text(.035, .173, f"95% interval  {first.low:+.3f} to {first.high:+.3f}", color=gray, size=10)
+    ax = fig.add_axes([.60, .233, .343, .418], facecolor="none")
+    y = range(1, len(gaps) + 1)
+    ax.axvline(0, color=ink, lw=1, ls="--")
+    for j, dr, ipw in zip(y, gaps.DR, gaps.IPW):
+        ax.plot([dr, ipw], [j - .16, j + .16], color="#93a9b4", lw=1.2)
+    ax.scatter(gaps.DR, [j - .16 for j in y], s=45, color=teal, edgecolor="white", zorder=3, label="DR")
+    ax.scatter(gaps.IPW, [j + .16 for j in y], s=30, color=bronze, marker="D", edgecolor="white", zorder=4, label="IPW")
+    ax.set_yticks(y)
+    ax.set_ylim(len(gaps) + .55, .45)
+    ax.margins(x=.095)
+    ax.spines[:].set_visible(False)
+    ax.tick_params(length=0, pad=7, labelsize=9, colors=gray)
+    ax.grid(axis="x", color="#dbe6e8", lw=.7)
+    ax.set_axisbelow(True)
+    ax.legend(ncol=2, frameon=False, loc="lower right", bbox_to_anchor=(1.09, -.359),
+              fontsize=9, labelcolor=ink, handletextpad=.25, columnspacing=1)
+    fig.text(.035, .085, f"In split 1, the lists share {first.overlap:,.0f} recipients. Both estimates favor past spending in nine of ten splits.",
+             color=ink, size=10)
+    fig.text(.035, .035, "Positive values favor ranking by predicted gain and personalizing the offer. The splits reuse customers.",
+             color=gray, size=9.5)
+    return fig
