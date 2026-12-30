@@ -1,0 +1,12 @@
+{
+  "empty": {"input": [0, 50], "expected": 0},
+  "none": {"input": [10, 0], "expected": 0},
+  "below": {"input": [9, 10], "expected": 0},
+  "exact": {"input": [10, 10], "expected": 1},
+  "fraction": {"input": [7, 75], "expected": 5},
+  "full": {"input": [32000, 100], "expected": 32000},
+  "quarter": {"input": [32000, 25], "expected": 8000},
+  "negative": {"input": [-1, 30], "expected": "invalid"},
+  "negative_percent": {"input": [32000, -1], "expected": "invalid"},
+  "above": {"input": [2, 101], "expected": "invalid"}
+}
