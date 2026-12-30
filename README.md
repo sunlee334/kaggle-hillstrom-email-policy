@@ -33,6 +33,8 @@
 
 ## 재현 방법
 
+2026년 12월 30일에 [이 노트북](research.ipynb)의 저장된 출력을 지우고 Kaggle CPU 환경에서 Hillstrom v1을 연결해 처음부터 실행했다. 고정 전략 대비 개인화의 추가 매출은 고객당 +0.0421달러, 95% 신뢰구간은 −0.1566~+0.2408달러로 로컬 결과와 소수점 넷째 자리까지 일치했다.
+
 [이 저장소](https://github.com/sunlee334/kaggle-hillstrom-email-policy) 루트에서 Python 3.12와 curl을 사용한다.
 
 ```bash
@@ -47,7 +49,6 @@ python build_notebook.py
 - [inputs.py](inputs.py)는 Kaggle `bofulee/kevin-hillstrom-minethatdata-e-mailanalytics` v1 공개 ZIP에서 필요한 파일만 읽고 각 파일의 SHA-256을 검증한다. 직접 내려받은 원본 ZIP도 `data/raw.zip`에 둘 수 있다. 원본과 개인 단위 자료는 Git에 포함하지 않는다.
 - [study.py](study.py)가 분석 로직과 비교를 정의한다. [reproduce.py](reproduce.py)는 집계 CSV와 그림을 다시 만들고 [build_notebook.py](build_notebook.py)는 분석 코드와 해설을 한 파일에 넣어 처음부터 실행한다. 다른 운영체제와 수치 라이브러리에서는 마지막 자릿수가 달라질 수 있다.
 - Kaggle에서는 원본 데이터셋을 **Add Input**으로 연결하고 [research.ipynb](research.ipynb)를 가져와 **Run All**로 실행하면 된다. 네트워크나 GPU가 필요하지 않다.
-
 
 ## 출처
 
